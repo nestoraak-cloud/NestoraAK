@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import Logo from './Logo';
 
 const links = [
   { to: '/', label: 'Home' },
@@ -16,8 +17,8 @@ export default function Navbar() {
     <header className="fixed top-4 left-0 right-0 z-50 px-4 flex justify-center pointer-events-none">
       <div className="pointer-events-auto max-w-3xl w-full">
         <nav className="flex items-center justify-between gap-6 px-6 py-3 rounded-full bg-[#faf3e7]/70 backdrop-blur-xl border border-[#261f17]/10 shadow-[0_8px_30px_rgba(31,77,54,0.12)]">
-          <Link to="/" className="font-display text-lg tracking-tight text-[#261f17]" onClick={() => setOpen(false)}>
-            Nestora<span className="text-[#d97f2e]">.</span>
+          <Link to="/" className="shrink-0 text-[#261f17]" onClick={() => setOpen(false)}>
+            <Logo />
           </Link>
 
           <ul className="hidden md:flex items-center gap-6 text-xs font-medium tracking-widest uppercase">

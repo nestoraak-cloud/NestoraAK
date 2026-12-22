@@ -1,3 +1,4 @@
+import Logo from './Logo';
 import {
   CONTACT_EMAIL,
   CONTACT_PHONE_DISPLAY,
@@ -10,10 +11,9 @@ export default function Footer() {
   return (
     <footer className="border-t border-[#261f17]/10 py-10 mt-20 bg-[#faf3e7]">
       <div className="max-w-6xl mx-auto px-6">
-        <p className="font-display text-lg tracking-tight text-[#261f17]">
-          Nestora<span className="text-[#d97f2e]">.</span> by Akash Khatri
-        </p>
-        <p className="text-xs tracking-[0.2em] uppercase text-[#d97f2e] font-medium mt-1">
+        <Logo className="h-9 w-auto text-[#261f17]" />
+        <p className="text-sm font-semibold text-[#261f17] mt-2">by Akash Khatri</p>
+        <p className="text-xs tracking-[0.2em] uppercase text-[#d97f2e] font-medium mt-3">
           Your Trusted Real Estate Partner
         </p>
         <p className="text-sm text-[#261f17]/60 mt-3 max-w-md">
