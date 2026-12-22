@@ -1,4 +1,14 @@
+const jwt = require('jsonwebtoken');
 const prisma = require('../prismaClient');
+
+function isAdmin(req) {
+  try {
+    jwt.verify((req.headers.authorization || '').replace(/^Bearer /, ''), process.env.JWT_SECRET);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function serialize(property) {
   if (!property) return property;
@@ -20,8 +30,12 @@ function prepareData(body) {
 }
 
 async function listProperties(req, res) {
-  const { minPrice, maxPrice, bedrooms } = req.query;
+  const { minPrice, maxPrice, bedrooms, type, includeHidden } = req.query;
   const where = {};
+
+  // hidden listings are only for the admin dashboard, which asks for them
+  if (!(includeHidden && isAdmin(req))) where.status = { not: 'hidden' };
+  if (type) where.listingType = type;
 
   if (minPrice || maxPrice) {
     where.price = {};
@@ -39,7 +53,7 @@ async function listProperties(req, res) {
 
 async function getProperty(req, res) {
   const property = await prisma.property.findUnique({ where: { id: req.params.id } });
-  if (!property) return res.status(404).json({ error: 'Not found' });
+  if (!property || (property.status === 'hidden' && !isAdmin(req))) return res.status(404).json({ error: 'Not found' });
   res.json(serialize(property));
 }
 

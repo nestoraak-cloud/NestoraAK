@@ -1,18 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { formatINR } from '../lib/currency';
+import { headingFor, isAvailable, priceLabel, typesIn } from '../lib/listings';
 import api from '../lib/api';
+import Loader from './Loader';
+import NoListings from './NoListings';
 import Tilt from './Tilt';
 
 export default function PropertyCarouselSection() {
   const [properties, setProperties] = useState([]);
+  const [state, setState] = useState('loading');
   const trackRef = useRef(null);
 
   useEffect(() => {
     api
       .get('/properties')
-      .then(({ data }) => setProperties(data))
-      .catch(() => setProperties([]));
+      .then(({ data }) => {
+        setProperties(data.filter(isAvailable));
+        setState('ready');
+      })
+      .catch(() => setState('failed'));
   }, []);
 
   function scrollByCards(direction) {
@@ -31,7 +37,7 @@ export default function PropertyCarouselSection() {
             <p className="text-xs tracking-[0.3em] uppercase text-[#d97f2e] font-medium mb-2">
               Delhi NCR
             </p>
-            <h2 className="font-display text-3xl md:text-4xl text-[#261f17]">Explore Our Listings</h2>
+            <h2 className="font-display text-3xl md:text-4xl text-[#261f17]">{headingFor(typesIn(properties))}</h2>
           </div>
           {properties.length > 0 && (
             <div className="hidden sm:flex gap-3">
@@ -55,10 +61,10 @@ export default function PropertyCarouselSection() {
           )}
         </div>
 
-        {properties.length === 0 ? (
-          <p className="text-[#261f17]/50 text-sm py-10 text-center">
-            Listings are unavailable right now — please check back shortly.
-          </p>
+        {state === 'loading' ? (
+          <Loader />
+        ) : properties.length === 0 ? (
+          <NoListings failed={state === 'failed'} />
         ) : (
           <div
             ref={trackRef}
@@ -76,7 +82,7 @@ export default function PropertyCarouselSection() {
                     )}
                   </div>
                   <div className="p-4">
-                    <p className="text-[#d97f2e] font-semibold">{formatINR(p.price)}</p>
+                    <p className="text-[#d97f2e] font-semibold">{priceLabel(p)}</p>
                     <h4 className="font-medium mt-1 text-[#261f17]">{p.title}</h4>
                     <p className="text-sm text-[#261f17]/60 mt-1">{p.address}</p>
                   </div>

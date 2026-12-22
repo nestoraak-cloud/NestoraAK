@@ -4,7 +4,7 @@ import L from 'leaflet';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import 'leaflet/dist/leaflet.css';
-import { formatINR } from '../lib/currency';
+import { priceLabel } from '../lib/listings';
 
 const icon = new L.Icon({
   iconUrl: markerIcon,
@@ -28,7 +28,7 @@ export default function MapView({ properties, center = [28.6139, 77.209], zoom =
             <Marker key={p.id} position={[p.lat, p.lng]} icon={icon}>
               <Popup>
                 <div className="text-sm">
-                  <p className="font-semibold">{formatINR(p.price)}</p>
+                  <p className="font-semibold">{priceLabel(p)}</p>
                   <p>{p.title}</p>
                   <Link to={`/listings/${p.id}`} className="text-[#d97f2e] underline">
                     View details

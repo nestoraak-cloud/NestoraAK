@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import api from '../../lib/api';
+import { FURNISHING_LABELS, LISTING_TYPES, STATUS_LABELS, priceLabel, typeOf } from '../../lib/listings';
 
 const emptyForm = {
+  listingType: 'rent',
   title: '',
   description: '',
   price: '',
@@ -13,15 +15,57 @@ const emptyForm = {
   areaSqft: '',
   status: 'available',
   images: [],
+  deposit: '',
+  maintenance: '',
+  furnishing: '',
+  availableFrom: '',
 };
 
+const inputClass = 'block w-full border border-black/15 rounded-lg px-3 py-2 text-sm bg-white';
+
+// The database uses null for "not stated"; inputs need ''.
+function toForm(property) {
+  if (!property) return emptyForm;
+  const form = { ...emptyForm, listingType: typeOf(property) };
+  for (const key of Object.keys(emptyForm)) form[key] = property[key] ?? form[key];
+  return form;
+}
+
+const numberOrNull = (v) => (v === '' || v === null ? null : Number(v));
+
+function Field({ label, hint, children }) {
+  return (
+    <label className="block text-sm text-black/70">
+      <span className="block mb-1">
+        {label}
+        {hint && <span className="text-black/60"> ({hint})</span>}
+      </span>
+      {children}
+    </label>
+  );
+}
+
 export default function PropertyForm({ initial, onSaved, onCancel }) {
-  const [form, setForm] = useState(initial || emptyForm);
+  const [form, setForm] = useState(() => toForm(initial));
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const rent = form.listingType === 'rent';
 
   function update(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
+  }
+
+  function bind(field) {
+    return { value: form[field], onChange: (e) => update(field, e.target.value), className: inputClass };
+  }
+
+  function changeType(listingType) {
+    setForm((f) => ({
+      ...f,
+      listingType,
+      // "sold" makes no sense for a rental, nor "rented" for a sale
+      status: f.status === LISTING_TYPES[f.listingType].closed ? LISTING_TYPES[listingType].closed : f.status,
+    }));
   }
 
   async function handleImageUpload(e) {
@@ -52,8 +96,12 @@ export default function PropertyForm({ initial, onSaved, onCancel }) {
     const payload = {
       ...form,
       price: Number(form.price),
-      lat: form.lat ? Number(form.lat) : null,
-      lng: form.lng ? Number(form.lng) : null,
+      lat: numberOrNull(form.lat),
+      lng: numberOrNull(form.lng),
+      deposit: rent ? numberOrNull(form.deposit) : null,
+      maintenance: rent ? numberOrNull(form.maintenance) : null,
+      furnishing: (rent && form.furnishing) || null,
+      availableFrom: (rent && form.availableFrom) || null,
       bedrooms: Number(form.bedrooms),
       bathrooms: Number(form.bathrooms),
       areaSqft: Number(form.areaSqft),
@@ -65,8 +113,8 @@ export default function PropertyForm({ initial, onSaved, onCancel }) {
         await api.post('/properties', payload);
       }
       onSaved();
-    } catch {
-      alert('Save failed');
+    } catch (err) {
+      alert(err.response?.data?.error || 'Save failed');
     } finally {
       setSaving(false);
     }
@@ -74,84 +122,89 @@ export default function PropertyForm({ initial, onSaved, onCancel }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3 border border-black/10 rounded-xl p-6">
-      <input
-        placeholder="Title"
-        value={form.title}
-        onChange={(e) => update('title', e.target.value)}
-        required
-        className="w-full border border-black/15 rounded-lg px-3 py-2 text-sm"
-      />
-      <textarea
-        placeholder="Description"
-        value={form.description}
-        onChange={(e) => update('description', e.target.value)}
-        rows={3}
-        className="w-full border border-black/15 rounded-lg px-3 py-2 text-sm"
-      />
-      <div className="grid grid-cols-2 gap-3">
-        <input
-          type="number"
-          placeholder="Price"
-          value={form.price}
-          onChange={(e) => update('price', e.target.value)}
-          required
-          className="border border-black/15 rounded-lg px-3 py-2 text-sm"
-        />
-        <input
-          placeholder="Address"
-          value={form.address}
-          onChange={(e) => update('address', e.target.value)}
-          required
-          className="border border-black/15 rounded-lg px-3 py-2 text-sm"
-        />
-        <input
-          type="number"
-          step="any"
-          placeholder="Latitude"
-          value={form.lat}
-          onChange={(e) => update('lat', e.target.value)}
-          className="border border-black/15 rounded-lg px-3 py-2 text-sm"
-        />
-        <input
-          type="number"
-          step="any"
-          placeholder="Longitude"
-          value={form.lng}
-          onChange={(e) => update('lng', e.target.value)}
-          className="border border-black/15 rounded-lg px-3 py-2 text-sm"
-        />
-        <input
-          type="number"
-          placeholder="Bedrooms"
-          value={form.bedrooms}
-          onChange={(e) => update('bedrooms', e.target.value)}
-          required
-          className="border border-black/15 rounded-lg px-3 py-2 text-sm"
-        />
-        <input
-          type="number"
-          placeholder="Bathrooms"
-          value={form.bathrooms}
-          onChange={(e) => update('bathrooms', e.target.value)}
-          required
-          className="border border-black/15 rounded-lg px-3 py-2 text-sm"
-        />
-        <input
-          type="number"
-          placeholder="Area (sqft)"
-          value={form.areaSqft}
-          onChange={(e) => update('areaSqft', e.target.value)}
-          required
-          className="border border-black/15 rounded-lg px-3 py-2 text-sm"
-        />
-        <select
-          value={form.status}
-          onChange={(e) => update('status', e.target.value)}
-          className="border border-black/15 rounded-lg px-3 py-2 text-sm"
-        >
-          <option value="available">Available</option>
-          <option value="sold">Sold</option>
-        </select>
+      <fieldset>
+        <legend className="text-sm text-black/70 mb-1">This property is</legend>
+        <div className="flex gap-6">
+          {Object.entries(LISTING_TYPES).map(([value, { label }]) => (
+            <label key={value} className="flex items-center gap-2 py-2 text-sm">
+              <input
+                type="radio"
+                name="listingType"
+                value={value}
+                checked={form.listingType === value}
+                onChange={() => changeType(value)}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <Field label="Title">
+        <input {...bind('title')} required />
+      </Field>
+      <Field label="Description">
+        <textarea rows={3} {...bind('description')} />
+      </Field>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <Field label={rent ? 'Monthly rent (₹)' : 'Sale price (₹)'}>
+          <input type="number" min="1" step="any" {...bind('price')} required />
+          {form.price > 0 && (
+            <span className="block mt-1 text-xs text-black/60">
+              Shows as {priceLabel({ price: form.price, listingType: form.listingType })}
+            </span>
+          )}
+        </Field>
+        <Field label="Status">
+          <select {...bind('status')}>
+            {['available', LISTING_TYPES[form.listingType].closed, 'hidden'].map((s) => (
+              <option key={s} value={s}>
+                {STATUS_LABELS[s]}
+                {s === 'hidden' ? ' (only you can see it)' : ''}
+              </option>
+            ))}
+          </select>
+        </Field>
+        {rent && (
+          <>
+            <Field label="Security deposit (₹)" hint="optional">
+              <input type="number" min="0" step="any" {...bind('deposit')} />
+            </Field>
+            <Field label="Maintenance per month (₹)" hint="optional, 0 if included">
+              <input type="number" min="0" step="any" {...bind('maintenance')} />
+            </Field>
+            <Field label="Furnishing" hint="optional">
+              <select {...bind('furnishing')}>
+                <option value="">Not stated</option>
+                {Object.entries(FURNISHING_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Available from" hint="optional">
+              <input type="date" {...bind('availableFrom')} />
+            </Field>
+          </>
+        )}
+        <Field label="Address">
+          <input {...bind('address')} required />
+        </Field>
+        <Field label="Area (sqft)">
+          <input type="number" min="1" {...bind('areaSqft')} required />
+        </Field>
+        <Field label="Bedrooms">
+          <input type="number" min="0" {...bind('bedrooms')} required />
+        </Field>
+        <Field label="Bathrooms">
+          <input type="number" min="0" {...bind('bathrooms')} required />
+        </Field>
+        <Field label="Latitude" hint="optional, for the map">
+          <input type="number" step="any" {...bind('lat')} />
+        </Field>
+        <Field label="Longitude" hint="optional, for the map">
+          <input type="number" step="any" {...bind('lng')} />
+        </Field>
       </div>
 
       <div>

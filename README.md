@@ -53,3 +53,7 @@ Set these in `client/.env`:
 ## Admin panel
 
 Visit `/admin/login` with the seeded admin credentials to add, edit, or delete property listings, including image uploads.
+
+- Each property is **for rent** or **for sale**. For a rental, the price is the monthly rent; deposit, maintenance, furnishing and move-in date are optional.
+- Status is Available, Rented out / Sold, or Hidden (only visible in the dashboard).
+- The public site shows Rent / Buy tabs once there are listings of both kinds.

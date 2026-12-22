@@ -14,6 +14,7 @@ const properties = [
     title: 'Independent Villa in Vasant Vihar',
     description:
       'A stately independent villa in one of South Delhi\'s most prestigious neighbourhoods. Features a private lawn, marble flooring, modern kitchen, and dedicated parking for three cars.',
+    listingType: 'sale',
     price: 125000000,
     address: 'Vasant Vihar, New Delhi, Delhi 110057',
     lat: 28.5588,
@@ -28,6 +29,7 @@ const properties = [
     title: 'Modern Apartment in Greater Kailash',
     description:
       'Sun-lit 3BHK apartment in a gated community in GK-1, close to markets, schools, and metro connectivity. Comes with a modular kitchen and covered parking.',
+    listingType: 'sale',
     price: 32500000,
     address: 'Greater Kailash 1, New Delhi, Delhi 110048',
     lat: 28.5494,
@@ -42,6 +44,7 @@ const properties = [
     title: 'Family Home in Dwarka Sector 12',
     description:
       'Spacious builder floor in a quiet, family-friendly sector of Dwarka with easy access to the airport, metro, and Dwarka Expressway. Includes a private terrace.',
+    listingType: 'sale',
     price: 18500000,
     address: 'Sector 12, Dwarka, New Delhi, Delhi 110078',
     lat: 28.5921,
@@ -56,6 +59,7 @@ const properties = [
     title: 'Premium Studio in Saket',
     description:
       'Compact, move-in ready studio apartment near Saket\'s malls and metro station. Ideal for working professionals, with 24x7 security and power backup.',
+    listingType: 'sale',
     price: 8500000,
     address: 'Saket, New Delhi, Delhi 110017',
     lat: 28.5244,

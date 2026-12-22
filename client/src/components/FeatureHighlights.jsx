@@ -6,7 +6,7 @@ const features = [
   { num: '01', title: 'Premium Interiors', body: 'Light-filled floors, balconies on every home, and finishes built to last generations.' },
   { num: '02', title: 'Landscaped Grounds', body: 'Courtyards, paved walkways, and greenery around every tower — designed for everyday life, not just the lobby.' },
   { num: '03', title: 'Prime Locations', body: 'Walk to metro, markets, and parks in every neighbourhood we list across the capital.' },
-  { num: '04', title: 'Verified & Transparent', body: 'RERA-registered projects, clear legal titles, and transparent pricing — invest with complete peace of mind.' },
+  { num: '04', title: 'Verified & Transparent', body: 'Every home checked, every cost explained up front — rent, deposit and maintenance, with no surprises.' },
 ];
 
 export default function FeatureHighlights() {
